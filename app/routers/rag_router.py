@@ -5,11 +5,18 @@ from app.services.rag_service import process_pdf
 
 from app.services.rag_service import ask_question
 
+from fastapi import Depends
+
+from app.dependencies.auth_dependency import get_current_user
+
 router = APIRouter()
 
 
 @router.post("/upload-pdf")
-def upload_pdf(file: UploadFile = File(...)):
+def upload_pdf(
+    file: UploadFile = File(...),
+    current_user = Depends(get_current_user)
+):
 
     file_path = f"uploads/{file.filename}"
 
@@ -20,8 +27,12 @@ def upload_pdf(file: UploadFile = File(...)):
 
     return result
 
+
 @router.get("/ask")
-def ask(query: str):
+def ask(
+    query: str,
+    current_user = Depends(get_current_user)
+):
 
     answer = ask_question(query)
 
